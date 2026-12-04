@@ -2554,7 +2554,7 @@ chmod 755 restart_process.sh
 
 ```shell
 # 定时重启 gnb_udp_over_tcp，每天每 30 分钟执行一次
-*/30 * * * * /home/docker/docker/volumes/n2n/gnb_udp_over_tcp/bin/Linux_x86_64/restart_process.sh
+*/30 * * * * /root/docker/proxy/n2n/gnb_udp_over_tcp/bin/Linux_x86_64/restart_process.sh
 ```
 
 ## 7、n2n 的常见问题解决

@@ -1423,14 +1423,16 @@ ai 	爱	c=12 d=1.00001 t=40
 
 #### Ⅰ、确定目录
 
-1. 谷歌安装目录，确定是不是这个目录：`C:\Program Files\Google\Chrome\Application`
-2. 自定义数据目录，需提前创建：`D:\app_data\internet\browser\chrome\ChromeDevProfile`
+1. 自定义数据目录，需提前创建：`D:\app_data\internet\browser\chrome\ChromeDevProfile`
 
 #### Ⅱ、快捷方式添加参数
 
-1. 选择桌面的谷歌浏览器快捷方式，然后
-    1. 右键 -> 属性 -> 目标，在输入框中加一个空格，然后输入：
-    2. ` --remote-debugging-port=9222 --user-data-dir="D:\app_data\internet\browser\chrome\ChromeDevProfile"`
+1. 选择桌面的谷歌浏览器快捷方式，然后 右键 -> 属性 -> 目标，在输入框中加一个空格，然后输入：
+
+```shell
+ --remote-debugging-port=9222 --remote-debugging-address=0.0.0.0 --disable-features=UseEcoQoSForBackgroundProcess --user-data-dir="D:\app_data\internet\browser\chrome\ChromeDevProfile"
+```
+
 2. 之后直接双击该快捷方式也可以启动携带了启动参数的进程
 
 ![|295](attachments/Pasted%20image%2020260721125919.png)
@@ -1457,7 +1459,12 @@ ai 	爱	c=12 d=1.00001 t=40
 ![|302](attachments/Pasted%20image%2020260721131951.png)
 
 
-7. 和上面一样，找到目标输入框，在输入框中加一个空格，然后输入：` --remote-debugging-port=9222 --user-data-dir="D:\app_data\internet\browser\chrome\ChromeDevProfile"`
+7. 和上面一样，找到目标输入框，在输入框中加一个空格，然后输入：
+
+```shell
+ --remote-debugging-port=9222 --remote-debugging-address=0.0.0.0 --disable-features=UseEcoQoSForBackgroundProcess --user-data-dir="D:\app_data\internet\browser\chrome\ChromeDevProfile"
+```
+
 8. 点击 确定 保存
 
 #### Ⅳ、处理点击连接自动打开浏览器的情况
@@ -1469,98 +1476,134 @@ ai 	爱	c=12 d=1.00001 t=40
 ```powershell
 # ======================== 用户配置 ========================
 
-# Chrome 主程序路径
-$ChromeExe = "C:\Program Files\Google\Chrome\Application\chrome.exe"
-
 # Chrome DevTools Protocol 调试端口
 $DebugPort = 9222
 
-# Chrome 用户数据根目录
-# 注意：Chrome 会自动使用该目录下的 Default 配置文件
+# Chrome 用户数据根目录，需提前创建
+# 注意：首次使用通常会在该目录下创建 Default 配置文件
 $UserDataDir = "D:\app_data\internet\browser\chrome\ChromeDevProfile"
-
-# Windows 当前默认 Chrome 通常使用 ChromeHTML
-# 此值已在当前电脑确认是 ChromeHTML
-# 如果以后更换默认浏览器或 Chrome 安装渠道，需要重新确认 ProgId
-$ProgId = "ChromeHTML"
 
 # =========================================================
 
-# 任何 PowerShell 错误都立即进入 catch，避免静默失败
+# 将 PowerShell 的非终止错误转换为终止错误，出错后直接进入 catch
 $ErrorActionPreference = "Stop"
 
-# 当前用户的 ChromeHTML 协议启动命令位置
-# 使用 HKCU 只修改当前用户，不需要管理员权限
-$RegistrySubKey = "Software\Classes\$ProgId\shell\open\command"
-$RegistryPath = "Registry::HKEY_CURRENT_USER\$RegistrySubKey"
-
-# 最终写入注册表的完整 Chrome 启动命令
-# %1 由 Windows 替换为其他软件传入的网页地址
-$ChromeCommand = (
-    '"{0}" --remote-debugging-port={1} ' +
-    '--user-data-dir="{2}" --single-argument %1'
-) -f $ChromeExe, $DebugPort, $UserDataDir
-
 try {
-    # 提前检查路径，避免写入无法使用的注册表命令
-    if (-not (Test-Path -LiteralPath $ChromeExe)) {
-        throw "找不到 Chrome：$ChromeExe"
-    }
-
-    if (-not (Test-Path -LiteralPath $UserDataDir)) {
+    # 提前检查用户数据目录，避免路径写错后启动一份新的空配置
+    if (-not (Test-Path -LiteralPath $UserDataDir -PathType Container)) {
         throw "找不到用户数据目录：$UserDataDir"
     }
 
-    # 删除旧的当前用户覆盖项，确保不残留错误参数
-    if (Test-Path -LiteralPath $RegistryPath) {
-        Remove-Item -LiteralPath $RegistryPath -Recurse -Force
+    # 分别读取当前用户为 HTTP 和 HTTPS 选择的默认应用标识
+    # 只读取 UserChoice，不修改默认浏览器；读取失败时停止，不猜测 ProgId
+    $UrlAssociations = "HKCU:\Software\Microsoft\Windows\Shell\Associations\UrlAssociations"
+    $HttpProgId = Get-ItemPropertyValue -LiteralPath "$UrlAssociations\http\UserChoice" -Name "ProgId"
+    $HttpsProgId = Get-ItemPropertyValue -LiteralPath "$UrlAssociations\https\UserChoice" -Name "ProgId"
+
+    # 两种协议使用不同标识时停止，避免只修改其中一种关联
+    if ($HttpProgId -ne $HttpsProgId) {
+        throw "HTTP 和 HTTPS 的默认应用不同：HTTP=$HttpProgId，HTTPS=$HttpsProgId。未修改注册表。"
     }
 
-    # CreateSubKey 会创建缺失的父级，并返回可写注册表句柄
-    $Key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey(
-        $RegistrySubKey,
-        $true
+    # Windows 当前默认 Chrome 通常使用 ChromeHTML，部分安装会带后缀
+    # 只处理支持的 Chrome 标识，避免覆盖其他浏览器的启动命令
+    $ProgId = $HttpProgId
+
+    if ($ProgId -notmatch '^ChromeHTML(?:\.[A-Za-z0-9_-]+)?$') {
+        throw "当前 ProgId 为 '$ProgId'，不是本脚本支持的 Chrome 标识。未修改注册表。"
+    }
+
+    # 根据实际 ProgId 确定协议启动命令位置
+    # HKCU 只修改当前用户，不需要管理员权限；HKCR 是合并视图，只读不写
+    $CommandSubKey = "$ProgId\shell\open\command"
+    $RegistryPath = "HKEY_CURRENT_USER\Software\Classes\$CommandSubKey"
+    $EffectivePath = "HKEY_CLASSES_ROOT\$CommandSubKey"
+
+    # 非空 DelegateExecute 表示启动时可能采用委托执行
+    # 此时不能只根据默认命令判断实际启动程序，因此在写入前停止
+    $DelegateExecute = [Microsoft.Win32.Registry]::GetValue($EffectivePath, "DelegateExecute", $null)
+
+    if (-not [string]::IsNullOrEmpty([string]$DelegateExecute)) {
+        throw "$ProgId 存在非空 DelegateExecute，需要单独检查。未修改注册表。"
+    }
+
+    # 从 HKCR 读取当前生效的启动命令，不再手动填写 Chrome 主程序路径
+    # 如果协议启动项或默认命令不存在，直接停止，不创建无效覆盖项
+    $CurrentCommand = [Microsoft.Win32.Registry]::GetValue($EffectivePath, "", $null)
+
+    if ([string]::IsNullOrWhiteSpace($CurrentCommand)) {
+        throw "找不到 $ProgId 的协议启动命令：$EffectivePath。未修改注册表。"
+    }
+
+    # 只提取命令开头的程序路径，不把 URL 或后面的启动参数当作路径
+    # 兼容带双引号的路径，以及不含空格、未加引号的路径
+    if ($CurrentCommand -notmatch '^\s*(?:"(?<Exe>[^"]+)"|(?<Exe>[^\s"]+))(?=\s|$)') {
+        throw "无法从现有命令中识别程序路径：$CurrentCommand"
+    }
+
+    $ChromeExe = $Matches["Exe"]
+
+    # 确认取得的是完整的 Chrome 主程序路径，而不是其他程序或启动器
+    if (
+        $ChromeExe -notmatch '^(?:[A-Za-z]:\\|\\\\)' -or
+        [System.IO.Path]::GetFileName($ChromeExe) -ine "chrome.exe"
+    ) {
+        throw "协议启动命令没有直接指向 chrome.exe 的完整路径：$CurrentCommand"
+    }
+
+    if (-not (Test-Path -LiteralPath $ChromeExe -PathType Leaf)) {
+        throw "协议关联指向的 Chrome 主程序不存在：$ChromeExe"
+    }
+
+    Write-Host "HTTP / HTTPS 当前使用：$ProgId"
+    Write-Host "Chrome 主程序路径：$ChromeExe"
+
+    # 最终写入注册表的完整 Chrome 启动命令
+    # %1 由 Windows 替换为其他软件传入的网页地址
+    # 保留原有的调试地址参数 0.0.0.0；实际监听地址以 Chrome 运行结果为准
+    # 在支持该特性的 Chrome 版本中，禁用后台进程的 EcoQoS 调度特性
+    # 所有 Chrome 启动参数都放在 --single-argument 前面
+    $ChromeCommand = (
+        '"{0}" --remote-debugging-port={1} ' +
+        '--remote-debugging-address=0.0.0.0 ' +
+        '--disable-features=UseEcoQoSForBackgroundProcess ' +
+        '--user-data-dir="{2}" --single-argument %1'
+    ) -f $ChromeExe, $DebugPort, $UserDataDir
+
+    # 空字符串表示写入注册表项的“默认值”
+    # SetValue 会创建缺失的项；已有项只更新默认值，不删除其他配置
+    [Microsoft.Win32.Registry]::SetValue(
+        $RegistryPath,
+        "",
+        $ChromeCommand,
+        [Microsoft.Win32.RegistryValueKind]::String
     )
 
-    if ($null -eq $Key) {
-        throw "无法创建注册表项：$RegistrySubKey"
+    # 写入后检查 HKCR 合并视图，确认当前用户看到的启动命令与预期完全一致
+    $EffectiveCommand = [Microsoft.Win32.Registry]::GetValue($EffectivePath, "", $null)
+
+    if ($EffectiveCommand -cne $ChromeCommand) {
+        throw "已写入当前用户配置，但 HKCR 合并视图中的启动命令与预期不一致。"
     }
 
-    try {
-        # 空字符串表示写入注册表项的“默认值”
-        $Key.SetValue(
-            "",
-            $ChromeCommand,
-            [Microsoft.Win32.RegistryValueKind]::String
-        )
-
-        # 立即回读，确认注册表中的内容与预期完全一致
-        $ActualCommand = $Key.GetValue("")
-
-        if ($ActualCommand -ne $ChromeCommand) {
-            throw "注册表写入结果与预期不一致"
-        }
-    }
-    finally {
-        # 无论写入成功还是失败，都释放注册表句柄
-        $Key.Close()
-    }
-
-    Write-Host "配置成功：" -ForegroundColor Green
+    Write-Host "配置成功，HKCR 启动命令核验通过：" -ForegroundColor Green
     Write-Host $ChromeCommand
     Write-Host ""
+
+    # 修改注册表不会给已经运行的 Chrome 进程补加启动参数
     Write-Host "请完全退出 Chrome，再从其他软件点击链接测试。"
+    Write-Host "请在 chrome://version 中检查实际启动参数。"
     Write-Host "调试地址：http://127.0.0.1:$DebugPort/json/version"
 }
 catch {
     # 显示明确错误原因，不输出冗长调用栈
-    Write-Host "配置失败：" -ForegroundColor Red
+    Write-Host "配置或核验失败：" -ForegroundColor Red
     Write-Host $_.Exception.Message -ForegroundColor Red
 }
 finally {
     # 支持右键“使用 PowerShell 运行”，防止窗口立即关闭
     Write-Host ""
-    Read-Host "按 Enter 键关闭窗口"
+    [void](Read-Host "按 Enter 键关闭窗口")
 }
 ```
 

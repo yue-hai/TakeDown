@@ -51,35 +51,21 @@
             }
           },
           {
-            "id": "892cb6d1355bedea",
+            "id": "523150157918a556",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "22、饮食做饭/01、拌蔬菜.md",
+                "file": "10、电子设备/01、系统/01、windows.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "01、拌蔬菜"
-            }
-          },
-          {
-            "id": "586593e695018180",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "10、电子设备/02、软件/01、windows 软件使用.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "01、windows 软件使用"
+              "title": "01、windows"
             }
           }
         ],
-        "currentTab": 4
+        "currentTab": 3
       }
     ],
     "direction": "vertical"
@@ -157,7 +143,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "10、电子设备/02、软件/01、windows 软件使用.md",
+                "file": "10、电子设备/01、系统/01、windows.md",
                 "followCursor": true,
                 "showSearch": false,
                 "searchQuery": ""
@@ -172,8 +158,8 @@
             "state": {
               "type": "claudian-view",
               "state": {},
-              "icon": "bot",
-              "title": "Claudian"
+              "icon": "lucide-ghost",
+              "title": "claudian-view"
             }
           },
           {
@@ -247,62 +233,61 @@
   "left-ribbon": {
     "hiddenItems": {
       "bases:新建数据库": true,
-      "realclaudian:Open Claudian": false,
       "graph:查看关系图谱": false,
       "command-palette:打开命令面板": false,
       "switcher:打开快速切换": false,
       "canvas:新建白板": false,
       "daily-notes:打开/创建今天的日记": false,
-      "templates:插入模板": true
+      "templates:插入模板": true,
+      "realclaudian:Open Claudian": false
     }
   },
-  "active": "586593e695018180",
+  "active": "523150157918a556",
   "lastOpenFiles": [
-    "22、饮食做饭/01、拌蔬菜.md",
-    "10、电子设备/02、软件/01、windows 软件使用.md",
+    "90、软件教程/n2n/02、n2n服务端部署.md",
+    "90、软件教程/n2n/01、n2n教程地址.md",
+    "90、软件教程/n2n/03、n2n客户端使用.md",
+    "90、软件教程/n2n/05、n2n常见问题解决.md",
+    "90、软件教程/n2n/10、查询n2nedge节点信息.md",
+    "90、软件教程/n2n/11、绕过UDP屏蔽.md",
     "10、电子设备/01、系统/01、windows.md",
+    "90、软件教程/n2n/attachments/Pasted image 20251111132524.png",
+    "90、软件教程/n2n/attachments/Pasted image 20251111132220.png",
+    "90、软件教程/n2n/attachments/Pasted image 20251111131819.png",
+    "90、软件教程/n2n/attachments/Pasted image 20251111131416.png",
+    "90、软件教程/n2n/attachments/gnb_udp_over_tcp.zip",
+    "90、软件教程/n2n/attachments/yuehai-tool-1.0-SNAPSHOT-jar-with-dependencies.jar",
+    "90、软件教程/n2n/attachments/Pasted image 20251111144121.png",
+    "90、软件教程/n2n/attachments/Pasted image 20251111144005.png",
+    "90、软件教程/n2n/attachments/Pasted image 20251111143709.png",
+    "90、软件教程/n2n/attachments/n2n-3.0.zip",
+    "90、软件教程/n2n/attachments/Pasted image 20251111131138.png",
+    "90、软件教程/n2n/attachments/Pasted image 20251107161831.png",
+    "90、软件教程/n2n/attachments/Pasted image 20251111134832.png",
+    "90、软件教程/n2n/attachments/EasyN2N_3.3.zip",
+    "90、软件教程/n2n/attachments",
+    "90、软件教程/n2n/新建文件夹",
+    "90、软件教程/n2n/n2n使用方法.md",
+    "90、软件教程/n2n/n2n绕过UDP屏蔽.md",
+    "10、电子设备/02、软件/01、windows 软件使用.md",
+    "10、电子设备/01、系统/10、ubuntu.md",
+    "标题.md",
+    "01、编程/01、编程语言/Flutter/Flutter 基础.md",
+    "10、电子设备/01、系统/20、android.md",
+    "01、编程/10、编程工具/Docker.md",
+    "01、编程/01、编程语言/Android/Android 基础.md",
+    "01、编程/11、Docker 应用-2/软路由.md",
+    "10、电子设备/02、软件/10、ubuntu 软件使用.md",
     "10、电子设备/10、主机/01、友善 Nanopi R6s.md",
+    "01、编程/10、编程工具/Git.md",
+    "10、电子设备/02、软件/20、android 软件使用.md",
+    "01、编程/01、编程语言/Python/Python 基础.md",
+    "02、游戏/01、开服/饥荒联机版 Don't Starve 服务器.md",
+    "22、饮食做饭/01、拌蔬菜.md",
     "2026-08-24.md",
     "未命名.base",
     "未命名 1.base",
     "未命名 2.base",
-    "未命名 3.base",
-    "未命名 4.base",
-    "01、编程/01、编程语言/Python/Python 基础.md",
-    "标题.md",
-    "10、电子设备/01、系统/20、android.md",
-    "10、电子设备/02、软件/20、android 软件使用.md",
-    "01、编程/10、编程工具/Git.md",
-    "高校数据治理.md",
-    "01、编程/01、编程语言/Android/Android 基础.md",
-    "01、编程/01、编程语言/Web/环境/nodejs.md",
-    "01、编程/01、编程语言/Flutter/Flutter 基础.md",
-    "10、电子设备/02、软件/attachments/chrome_proxy.exe",
-    "10、电子设备/02、软件/attachments/chrome_real.exe",
-    "10、电子设备/02、软件/attachments/chrome 2.exe",
-    "10、电子设备/02、软件/attachments/chrome 1.exe",
-    "10、电子设备/02、软件/attachments/chrome.exe",
-    "10、电子设备/02、软件/attachments/Pasted image 20260721131951.png",
-    "10、电子设备/02、软件/attachments/Pasted image 20260721130623.png",
-    "10、电子设备/02、软件/attachments/Pasted image 20260721130225.png",
-    "10、电子设备/02、软件/attachments/Pasted image 20260721125919.png",
-    "10、电子设备/02、软件/attachments/Pasted image 20260717165735.png",
-    "10、电子设备/02、软件/attachments/Pasted image 20260717165733.png",
-    "10、电子设备/02、软件/attachments/Pasted image 20260717165648.png",
-    "10、电子设备/02、软件/attachments/Pasted image 20260717154849.png",
-    "10、电子设备/02、软件/attachments/Pasted image 20260717154820.png",
-    "10、电子设备/02、软件/attachments/Pasted image 20260717153550.png",
-    "attachments/Pasted image 20231117131957.png.md",
-    "01、编程/01、编程语言/Web/【其他】.md",
-    "10、电子设备/01、系统/10、ubuntu.md",
-    "10、电子设备/02、软件/10、ubuntu 软件使用.md",
-    "01、编程/11、Docker 应用/docker 应用部署.md",
-    "01、编程/10、编程工具/Docker.md",
-    "10、电子设备/01、系统/30、飞牛fnos.md",
-    "01、编程/01、编程语言/Web/JS框架/Vue3.md",
-    "01、编程/01、编程语言/Web/JS框架/Vue2.md",
-    "01、编程/01、编程语言/Linux/正则表达式.md",
-    "21、型材配件/01、铝型材/02、铝型材配件.md",
-    "21、型材配件/01、铝型材/01、铝型材.md"
+    "未命名 3.base"
   ]
 }
