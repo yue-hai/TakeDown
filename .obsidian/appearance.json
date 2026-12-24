@@ -3,7 +3,8 @@
   "baseFontSize": 18,
   "cssTheme": "Things",
   "enabledCssSnippets": [
-    "月海自己的配置"
+    "月海自己的配置",
+    "表格样式"
   ],
   "baseFontSizeAction": false,
   "theme": "obsidian",

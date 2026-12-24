@@ -1,0 +1,32 @@
+/* ================= 配置区 ================= */
+:root {
+  --my-table-header-bg: #c27846;                 /* 表头背景色 */
+  --my-table-header-color: #ffffff;              /* 表头文字色 */
+  --my-table-sep-bg: rgba(255, 255, 255, 0.14);  /* 分隔行背景色 */
+  --my-table-sep-height: 18px;                   /* 分隔行高度 */
+}
+
+/* ================= 1. 表头样式 ================= */
+:is(.markdown-rendered, .cm-table-widget) table thead th {
+  background-color: var(--my-table-header-bg) !important;
+  color: var(--my-table-header-color) !important;
+  font-weight: 600 !important;
+}
+
+/* ================= 2. 灰色分隔行：| <span class="t-sep"></span> | ... | ================= */
+:is(.markdown-rendered, .cm-table-widget) table tbody tr:has(.t-sep) {
+  background-color: var(--my-table-sep-bg) !important;
+  height: var(--my-table-sep-height) !important;
+}
+
+/* ================= 3. 后续扩展（按需使用） ================= */
+/* 弱化/预留行：在任意格加 <span class="t-hold"></span> */
+:is(.markdown-rendered, .cm-table-widget) table tbody tr:has(.t-hold) {
+  opacity: 0.45;
+}
+
+/* 停用行：在任意格加 <span class="t-off"></span> */
+:is(.markdown-rendered, .cm-table-widget) table tbody tr:has(.t-off) {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
